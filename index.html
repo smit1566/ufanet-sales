@@ -1,739 +1,442 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Пульт Продаж Уфанет v3.3</title>
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Уфанет Пульт">
-    <style>
-        :root {
-            --bg-color: #121214;
-            --card-bg: rgba(28, 28, 33, 0.88);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --input-bg: #26262d;
-            --text-main: #f2f2f7;
-            --text-muted: #8e8e93;
-            --accent-blue: #0a84ff;
-            --accent-green: #30d158;
-            --accent-orange: #ff9f0a;
-            --accent-red: #ff453a;
-        }
- 
-        * { box-sizing: border-box; }
- 
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; 
-            padding: 40px 15px 15px 15px; 
-            background: var(--bg-color); 
-            color: var(--text-main); 
-            max-width: 450px; 
-            margin: 0 auto; 
-            -webkit-font-smoothing: antialiased;
-            position: relative;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
- 
-        /* 🎬 АНИМАЦИЯ ЛОГОТИПА УФАНЕТ */
-        .intro-logo-overlay {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            width: 240px;
-            height: 240px;
-            background: #ff7d00;
-            border-radius: 48px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
-            pointer-events: none;
-            box-shadow: 0 0 50px rgba(255, 125, 0, 0.5);
-            animation: introLogo 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
- 
-        .intro-logo-overlay .wifi-icon {
-            width: 80px;
-            height: 80px;
-            border: 8px solid white;
-            border-bottom: none;
-            border-right: none;
-            border-radius: 100px 0 0 0;
-            transform: rotate(45deg);
-            margin-bottom: 10px;
-            position: relative;
-        }
- 
-        .intro-logo-overlay .wifi-icon::after {
-            content: '';
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            width: 44px;
-            height: 44px;
-            border: 8px solid white;
-            border-bottom: none;
-            border-right: none;
-            border-radius: 100px 0 0 0;
-        }
- 
-        .intro-logo-overlay .logo-text {
-            font-size: 38px;
-            font-weight: 900;
-            color: white;
-            letter-spacing: -1px;
-            margin-top: -10px;
-        }
- 
-        @keyframes introLogo {
-            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
-            35% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
-            60% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.12; z-index: 0; }
-        }
- 
-        /* 🎭 Анимация проявления интерфейса */
-        .app-content {
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInContent 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.5s forwards;
-            position: relative;
-            z-index: 10;
-        }
- 
-        @keyframes fadeInContent {
-            to { opacity: 1; transform: translateY(0); }
-        }
- 
-        /* Верхняя панель (автор + шестеренка) */
-        .top-bar {
-            position: absolute;
-            top: 12px;
-            right: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            z-index: 20;
-        }
- 
-        .author-signature {
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-muted);
-            opacity: 0.85;
-            letter-spacing: 0.3px;
-        }
-
-        .settings-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid var(--card-border);
-            color: var(--text-main);
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 14px;
-            padding: 0;
-            margin: 0;
-            box-shadow: none;
-            transition: background 0.2s;
-        }
-        .settings-btn:hover { background: rgba(255, 255, 255, 0.2); }
- 
-        /* Карточки-блоки */
-        .block { 
-            background: var(--card-bg); 
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            padding: 18px; 
-            border-radius: 16px; 
-            border: 1px solid var(--card-border);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); 
-            margin-bottom: 15px; 
-            position: relative;
-            z-index: 1;
-        }
- 
-        label { 
-            font-size: 13px; 
-            font-weight: 600; 
-            color: var(--text-muted); 
-            display: block; 
-            margin-bottom: 6px; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .address-grid { display: flex; gap: 10px; }
-        .address-grid .street-box { flex: 2; }
-        .address-grid .apt-box { flex: 1; }
- 
-        /* Поля ввода */
-        input { 
-            width: 100%; 
-            padding: 12px 14px; 
-            margin-bottom: 12px; 
-            border: 1px solid var(--card-border); 
-            background: var(--input-bg); 
-            color: #ffffff; 
-            border-radius: 10px; 
-            font-size: 15px; 
-            outline: none;
-            transition: all 0.2s ease;
-        }
-        input:focus {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
-        }
-        input::placeholder { color: #5c5c64; }
- 
-        /* Кнопки */
-        button { 
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%; 
-            padding: 14px; 
-            margin: 8px 0; 
-            border: none; 
-            border-radius: 12px; 
-            background: var(--accent-blue); 
-            color: white; 
-            font-size: 15px; 
-            font-weight: 600; 
-            cursor: pointer; 
-            transition: all 0.15s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            position: relative;
-            z-index: 1;
-        }
-        button:hover { filter: brightness(1.1); transform: translateY(-1px); }
-        button:active { transform: translateY(1px); filter: brightness(0.9); }
- 
-        .action-buttons { display: flex; gap: 10px; }
-        .action-buttons button { flex: 1; margin: 8px 0 0 0; font-size: 14px; padding: 12px 8px; }
- 
-        /* Тарифные кнопки */
-        .btn-tariff { 
-            justify-content: space-between; 
-            padding: 12px 16px; 
-            background: #23232a;
-            border: 1px solid var(--card-border);
-        }
-        .tariff-name { font-size: 15px; font-weight: 600; color: #fff; }
-        .tariff-prices { text-align: right; }
-        .old-price { text-decoration: line-through; color: var(--text-muted); font-size: 13px; margin-right: 6px; }
-        .new-price { color: var(--accent-green); font-size: 16px; font-weight: 700; }
- 
-        /* Цветовые схемы кнопок */
-        .btn-green { background: linear-gradient(135deg, #30d158, #28b84c); color: #000; font-weight: 700; }
-        .btn-orange { background: linear-gradient(135deg, #ff9f0a, #e08b07); color: #000; font-weight: 700; }
-        .btn-red { background: linear-gradient(135deg, #ff453a, #d7372d); color: #fff; }
-        .btn-grey { background: #2c2c34; color: var(--text-main); border: 1px solid var(--card-border); }
-        .btn-reset { background: rgba(255, 255, 255, 0.05); color: #8e8e93; border: 1px dashed rgba(255, 255, 255, 0.2); }
-        .btn-reset:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-        .btn-back { background: transparent; color: var(--accent-blue); border: 1px solid rgba(10, 132, 255, 0.3); margin-top: 12px; padding: 10px; font-size: 14px; box-shadow: none; }
-        
-        textarea { 
-            width: 100%; 
-            height: 120px; 
-            padding: 12px; 
-            border-radius: 10px; 
-            border: 1px solid var(--card-border); 
-            font-size: 14px; 
-            background: var(--input-bg); 
-            color: #ffffff; 
-            resize: none; 
-            outline: none;
-            font-family: inherit;
-        }
- 
-        .hidden { display: none !important; }
- 
-        .step-title { 
-            font-size: 13px; 
-            font-weight: 700; 
-            margin-bottom: 14px; 
-            text-align: center; 
-            background: rgba(255, 255, 255, 0.04); 
-            color: var(--text-muted); 
-            padding: 8px 12px; 
-            border-radius: 8px; 
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-        
-        /* Drag-and-Drop список колонок */
-        .column-order-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-        .order-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--input-bg);
-            border: 1px solid var(--card-border);
-            padding: 12px 14px;
-            border-radius: 8px;
-            font-size: 14px;
-            cursor: grab;
-            user-select: none;
-            transition: background 0.15s, border-color 0.15s;
-        }
-        .order-item:active { cursor: grabbing; }
-        .order-item.dragging {
-            opacity: 0.4;
-            background: #1a1a1e;
-            border: 1px dashed var(--accent-blue);
-        }
-        .order-item::after {
-            content: '≡';
-            color: var(--text-muted);
-            font-size: 18px;
-            margin-left: 10px;
-            font-weight: bold;
-        }
- 
-        /* История */
-        .history-header { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); color: var(--text-main); padding: 12px 15px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--card-border); }
-        .history-list { max-height: 220px; overflow-y: auto; font-size: 12px; color: #d1d1d6; background: var(--input-bg); padding: 12px; border-radius: 10px; border: 1px solid var(--card-border); white-space: pre-wrap; margin-top: 10px; margin-bottom: 10px; line-height: 1.4; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Пульт продаж Уфанет</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Уфанет Пульт">
+<style>
+:root{--bg:#121214;--card:rgba(28,28,33,.92);--border:rgba(255,255,255,.09);--input:#26262d;--txt:#f2f2f7;--muted:#8e8e93;--orange:#ff8c00;--orange2:#e87800;--green:#30d158;--red:#ff453a}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;padding:42px 15px 20px;background:var(--bg);color:var(--txt);max-width:480px;margin:auto;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.intro{position:fixed;top:50%;left:50%;width:230px;height:230px;background:#ff7d00;border-radius:48px;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:999;pointer-events:none;box-shadow:0 0 50px #ff7d0080;animation:intro 2s cubic-bezier(.16,1,.3,1) forwards}
+.wifi{font-size:76px;color:white;line-height:1}
+.logo{font-size:36px;font-weight:900;color:#fff;letter-spacing:-1px}
+@keyframes intro{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}35%{transform:translate(-50%,-50%) scale(1.05);opacity:1}60%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.app{opacity:0;animation:fade .65s ease 1.25s forwards}
+@keyframes fade{to{opacity:1}}
+.top{position:absolute;top:12px;right:15px;display:flex;gap:8px;align-items:center}
+.signature{font-size:11px;color:var(--muted)}
+.settings{width:32px;height:32px;border-radius:50%;background:#ffffff12;border:1px solid var(--border);color:white;cursor:pointer}
+.block{background:var(--card);backdrop-filter:blur(15px);padding:17px;border-radius:16px;border:1px solid var(--border);box-shadow:0 8px 24px #0006;margin:0 0 14px;position:relative}
+label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin:7px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+input,textarea,select{width:100%;padding:12px;background:var(--input);color:white;border:1px solid var(--border);border-radius:10px;font-size:15px;outline:none;margin-bottom:10px;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 2px #ff8c0028}
+input::placeholder{color:#62626a}
+button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px;margin:8px 0;border:0;border-radius:12px;background:var(--orange);color:#171717;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
+button:active{transform:scale(.985)}
+button:hover{filter:brightness(1.08)}
+.green{background:linear-gradient(135deg,#30d158,#28b84c);color:#061008}
+.orange{background:linear-gradient(135deg,#ff9f0a,#e08b07)}
+.red{background:linear-gradient(135deg,#ff453a,#d7372d);color:white}
+.grey{background:#2c2c34;color:var(--txt);border:1px solid var(--border)}
+.back{background:transparent;color:var(--orange);border:1px solid #ff8c0044;box-shadow:none;padding:10px;font-size:14px}
+.reset{background:#ffffff08;color:var(--muted);border:1px dashed #ffffff30}
+.hidden{display:none!important}
+.step-title{text-align:center;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);background:#ffffff07;border-radius:8px;padding:9px;margin-bottom:12px}
+.address-grid{display:flex;gap:9px}
+.street{flex:2}
+.apt{flex:1}
+.tariff{background:#23232a;border:1px solid var(--border);color:white;justify-content:space-between;text-align:left;padding:13px 14px}
+.tariff-name{font-weight:700}
+.tariff-price{text-align:right}
+.old{color:var(--muted);text-decoration:line-through;font-size:12px;display:block}
+.new{color:var(--orange);font-size:16px;font-weight:800;display:block}
+.small{font-size:12px;color:var(--muted)}
+.addon{display:flex;align-items:center;gap:10px;padding:11px;background:var(--input);border:1px solid var(--border);border-radius:10px;margin:8px 0}
+.addon input{width:auto;margin:0;accent-color:var(--orange);transform:scale(1.15)}
+.addon span{flex:1;font-size:14px}
+.total{font-size:20px;font-weight:800;color:var(--orange);text-align:center;padding:10px}
+.result textarea{height:150px;resize:vertical}
+.actions{display:flex;gap:9px}
+.actions button{flex:1;padding:11px 6px;font-size:13px}
+.history-head{display:flex;justify-content:space-between;padding:12px;background:#ffffff08;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;font-weight:700}
+.history-list{white-space:pre-wrap;max-height:250px;overflow:auto;background:var(--input);padding:12px;border:1px solid var(--border);border-radius:10px;margin-top:10px;font-size:12px;line-height:1.5}
+.order-list{display:flex;flex-direction:column;gap:7px}
+.order-item{display:flex;justify-content:space-between;align-items:center;background:var(--input);border:1px solid var(--border);padding:12px;border-radius:9px;user-select:none;touch-action:none}
+.order-item:after{content:"≡";font-size:20px;color:var(--muted)}
+.order-item.dragging{opacity:.4;border:1px dashed var(--orange)}
+.progress{height:12px;background:#333;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress>div{height:100%;background:var(--orange);width:0;transition:width .25s}
+.pill{display:flex;justify-content:space-between;margin:6px 0;color:var(--muted);font-size:13px}
+.section-title{font-size:16px;font-weight:800;margin:3px 0 12px}
+.scroll-tariffs{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px;scroll-snap-type:x mandatory}
+.scroll-tariffs button{min-width:220px;scroll-snap-align:start}
+</style>
 </head>
 <body>
- 
-    <div class="intro-logo-overlay">
-        <div class="wifi-icon"></div>
-        <div class="logo-text">уфанет</div>
-    </div>
- 
-    <div class="top-bar">
-        <div class="author-signature">сделал Семур Гусейнов</div>
-        <button class="settings-btn" onclick="toggleSettings()" title="Настройки">⚙️</button>
-    </div>
- 
-    <div class="app-content">
- 
-        <div id="settings_block" class="block hidden" style="border: 1px solid var(--accent-blue);">
-            <div class="step-title" style="background: rgba(10, 132, 255, 0.15); color: var(--accent-blue);">Настройки пульта</div>
-            
-            <label>URL скрипта Google Таблицы</label>
-            <input type="text" id="setting_url" placeholder="https://script.google.com/macros/s/.../exec">
 
-            <label>Порядок колонок (зажмите и перетащите)</label>
-            <div class="column-order-list" id="column_order_container"></div>
+<div class="intro"><div class="wifi">⌁</div><div class="logo">уфанет</div></div>
+<div class="top"><span class="signature">Пульт продаж</span><button class="settings" onclick="toggleSettings()">⚙</button></div>
 
-            <button onclick="saveSettings()" class="btn-green">💾 Сохранить настройки</button>
-            <button onclick="toggleSettings()" class="btn-back">Закрыть настройки</button>
-        </div>
+<div class="app">
 
-        <button onclick="resetAll()" class="btn-reset">🔄 СБРОСИТЬ / НОВАЯ ЗАЯВКА</button>
- 
-        <div id="client_info_block" class="block">
-            <div class="address-grid">
-                <div class="street-box">
-                    <label>Улица и дом</label>
-                    <input type="text" id="client_street" placeholder="ул. Ленина, д. 10">
-                </div>
-                <div class="apt-box">
-                    <label>Квартира</label>
-                    <input type="text" id="client_apt" placeholder="5">
-                </div>
-            </div>
-            <label>Телефон клиента</label>
-            <input type="text" id="client_phone" placeholder="+7 (999) 000-00-00">
-        </div>
- 
-        <div id="step1" class="block">
-            <div class="step-title">Результат контакта</div>
-            <button onclick="goStep('step1', 'step2_yes')" class="btn-green">🚀 Согласен на подключение</button>
-            <button onclick="goStep('step1', 'step2_think')" class="btn-orange">💬 Подумает</button>
-            <button onclick="goStep('step1', 'step2_no')" class="btn-red">❌ Отказ от услуг</button>
-        </div>
- 
-        <div id="step2_yes" class="block hidden">
-            <div class="step-title">Выберите тариф</div>
-            
-            <button class="btn-tariff" onclick="setTariff('Тариф 200')">
-                <span class="tariff-name">Тариф 200</span>
-                <span class="tariff-prices"><span class="old-price">690 ₽</span><span class="new-price">345 ₽</span></span>
-            </button>
- 
-            <button class="btn-tariff" onclick="setTariff('Тариф 600')">
-                <span class="tariff-name">Тариф 600</span>
-                <span class="tariff-prices"><span class="old-price">775 ₽</span><span class="new-price">387,5 ₽</span></span>
-            </button>
- 
-            <button class="btn-tariff" onclick="setTariff('Тариф 777')">
-                <span class="tariff-name">Тариф 777</span>
-                <span class="tariff-prices"><span class="old-price">925 ₽</span><span class="new-price">462,5 ₽</span></span>
-            </button>
- 
-            <button class="btn-tariff" onclick="setTariff('Тариф 2000')">
-                <span class="tariff-name">Тариф 2000</span>
-                <span class="tariff-prices"><span class="old-price">2000 ₽</span><span class="new-price">1000 ₽</span></span>
-            </button>
- 
-            <button onclick="goStep('step2_yes', 'step1')" class="btn-back">← Назад</button>
-        </div>
- 
-        <div id="step3_router" class="block hidden">
-            <div class="step-title">Выбор оборудования</div>
-            <button class="btn-grey" onclick="setRouter('ONT + Wi-Fi')">📡 ONT + Wi-Fi (100 ₽/мес)</button>
-            <button class="btn-grey" onclick="setRouter('Sber Box')">📺 Приставка Sber Box (150 ₽/мес)</button>
-            <button class="btn-grey" onclick="setRouter('Комплект: ONT + Sber Box')">📦 Комплект (ONT + Sber Box)</button>
-            <button class="btn-grey" onclick="setRouter('Своё оборудование')">⚙️ Своё оборудование</button>
-            <button onclick="goStep('step3_router', 'step2_yes')" class="btn-back">← Назад</button>
-        </div>
- 
-        <div id="step2_think" class="block hidden">
-            <div class="step-title">Комментарий к перезвону</div>
-            <label>Детали / когда набрать</label>
-            <input type="text" id="think_comment" placeholder="Например: Перезвонить завтра после 18:00">
-            <button onclick="saveThink()" class="btn-orange">💾 Сохранить запись</button>
-            <button onclick="goStep('step2_think', 'step1')" class="btn-back">← Назад</button>
-        </div>
- 
-        <div id="step2_no" class="block hidden">
-            <div class="step-title">Причина отказа</div>
-            <button onclick="setRefusal('Дорого')" class="btn-red">💸 Дорого</button>
-            <button onclick="setRefusal('Устраивает текущий провайдер')" class="btn-red">👍 Устраивает текущий</button>
-            <button onclick="goStep('step2_no', 'step2_no_review')" class="btn-red">👎 Плохой отзыв / негатив</button>
-            <button onclick="goStep('step2_no', 'step1')" class="btn-back">← Назад</button>
-        </div>
- 
-        <div id="step2_no_review" class="block hidden">
-            <div class="step-title">Детали отзыва</div>
-            <label>Что не понравилось клиенту?</label>
-            <input type="text" id="review_comment" placeholder="Например: Сосед жаловался на обрывы">
-            <button onclick="saveReviewRefusal()" class="btn-red">💾 Сохранить отказ</button>
-            <button onclick="goStep('step2_no_review', 'step2_no')" class="btn-back">← Назад</button>
-        </div>
- 
-        <div id="final_block" class="block hidden">
-            <div class="step-title" style="background: rgba(48, 209, 88, 0.15); color: var(--accent-green);">Готовый текст заявки</div>
-            <textarea id="result_text" readonly></textarea>
-            
-            <div class="action-buttons">
-                <button id="copy_btn" onclick="copyText()" class="btn-grey">📋 Скопировать</button>
-                <button id="send_btn" onclick="manualSend()" class="btn-green">🚀 Отправить</button>
-            </div>
-        </div>
- 
-        <div class="block" id="history_block">
-            <div class="history-header" onclick="toggleHistory()">
-                <span id="history_title">🕒 ИСТОРИЯ ЗА СМЕНУ (0)</span>
-                <span id="history_arrow">▼</span>
-            </div>
-            
-            <div id="history_body" class="hidden">
-                <div id="history_list" class="history-list">Заявок пока нет...</div>
-                <button onclick="copyHistory()" class="btn-grey" style="font-size: 13px; padding: 10px;">📋 Скопировать всю историю</button>
-                <button onclick="clearHistory()" class="btn-back" style="color: var(--accent-red); border-color: rgba(255, 69, 58, 0.3);">🗑️ Очистить историю</button>
-            </div>
-        </div>
- 
-    </div>
- 
-    <script>
-        const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbxLc9KzfHmwrJnFdUHn-8xy7U7-iWF1w_u0EsSW1KqRToHbxRL6eM50iCshN6fjE8B0/exec";
-        
-        let defaultColumns = [
-            { id: 'timestamp', name: 'Дата / Время' },
-            { id: 'address', name: 'Адрес' },
-            { id: 'status', name: 'Результат (Статус)' },
-            { id: 'details', name: 'Детали / Комментарий' },
-            { id: 'phone', name: 'Номер телефона' }
-        ];
+<div id="settings" class="block hidden">
+<div class="step-title">Настройки</div>
+<label>URL Google Apps Script</label>
+<input id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
+<label>Порядок столбцов — перетащите</label>
+<div id="orderList" class="order-list"></div>
+<button class="green" onclick="saveSettings()">💾 Сохранить</button>
+<button class="back" onclick="toggleSettings()">Закрыть</button>
+</div>
 
-        let currentUrl = localStorage.getItem('ufanet_script_url') || DEFAULT_URL;
-        let columnOrder = JSON.parse(localStorage.getItem('ufanet_column_order')) || defaultColumns;
- 
-        let resultData = { status: '', tariff: '', router: '', reason: '', thinkComment: '' };
-        let historyArray = [];
- 
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('setting_url').value = currentUrl;
-            renderColumnOrderUI();
-        });
+<button class="reset" onclick="resetAll()">🔄 СБРОСИТЬ / НОВАЯ ЗАЯВКА</button>
 
-        function toggleSettings() {
-            let block = document.getElementById('settings_block');
-            block.classList.toggle('hidden');
-            if(!block.classList.contains('hidden')) {
-                block.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
+<div id="client" class="block">
+<div class="address-grid">
+<div class="street">
+<label>Улица и дом</label>
+<input id="street" placeholder="ул. Ленина, д. 10">
+</div>
+<div class="apt">
+<label>Квартира</label>
+<input id="apt" placeholder="5">
+</div>
+</div>
+<label>Телефон</label>
+<input id="phone" placeholder="+7 (999) 000-00-00">
+</div>
 
-        function renderColumnOrderUI() {
-            let container = document.getElementById('column_order_container');
-            container.innerHTML = '';
-            
-            columnOrder.forEach((col, index) => {
-                let div = document.createElement('div');
-                div.className = 'order-item';
-                div.draggable = true;
-                div.dataset.index = index;
-                div.innerHTML = `<span>${col.name}</span>`;
+<div id="menu" class="block">
+<div class="step-title">Выберите город</div>
+<button onclick="city('Орск')">📍 Подключение Орск</button>
+<button onclick="city('Новотроицк')">📍 Подключение Новотроицк</button>
+<button class="grey" onclick="showApproval()">📐 Согласование</button>
+</div>
 
-                div.addEventListener('dragstart', handleDragStart);
-                div.addEventListener('dragover', handleDragOver);
-                div.addEventListener('drop', handleDrop);
-                div.addEventListener('dragend', handleDragEnd);
+<div id="type" class="block hidden">
+<div class="step-title">Орск — тип жилья</div>
+<button onclick="housing('Квартира')">🏢 Квартира</button>
+<button onclick="housing('Частный дом')">🏡 Частный дом</button>
+<button class="back" onclick="backMenu()">← Назад</button>
+</div>
 
-                div.addEventListener('touchstart', handleTouchStart, { passive: false });
-                div.addEventListener('touchmove', handleTouchMove, { passive: false });
-                div.addEventListener('touchend', handleTouchEnd);
+<div id="tariffs" class="block hidden">
+<div class="step-title" id="tariffTitle">Тарифы</div>
+<div class="scroll-tariffs" id="tariffButtons"></div>
+<div id="addons"></div>
+<div id="total" class="total"></div>
+<button class="green" onclick="finishConnection()">Продолжить</button>
+<button class="back" onclick="backMenu()">← Назад</button>
+</div>
 
-                container.appendChild(div);
-            });
-        }
+<div id="final" class="block hidden">
+<div class="step-title">Текст заявки</div>
+<textarea id="result" readonly></textarea>
+<div class="actions">
+<button class="grey" onclick="copyResult()">📋 Скопировать</button>
+<button class="green" onclick="send()">🚀 Отправить</button>
+</div>
+<button class="back" onclick="backMenu()">← Новая заявка / Назад</button>
+</div>
 
-        let draggedIndex = null;
-        function handleDragStart(e) { draggedIndex = parseInt(this.dataset.index); this.classList.add('dragging'); }
-        function handleDragOver(e) { e.preventDefault(); }
-        function handleDrop(e) {
-            e.preventDefault();
-            let targetIndex = parseInt(this.dataset.index);
-            if (draggedIndex !== null && draggedIndex !== targetIndex) {
-                let movedItem = columnOrder.splice(draggedIndex, 1)[0];
-                columnOrder.splice(targetIndex, 0, movedItem);
-                renderColumnOrderUI();
-            }
-        }
-        function handleDragEnd(e) { this.classList.remove('dragging'); draggedIndex = null; }
+<div id="approval" class="block hidden">
+<div class="step-title">Согласование</div>
+<label>Общая площадь дома (м²)</label>
+<input type="number" id="area" placeholder="Например, 1200" oninput="calcApproval()">
+<div class="pill"><span>Цель (67%)</span><b id="target">0 м²</b></div>
+<label>Подписанная площадь (м²)</label>
+<input type="number" id="signed" placeholder="Введите площадь" oninput="calcApproval()">
+<div class="pill"><span>Выполнение</span><b id="percent">0%</b></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="pill"><span>Осталось до 67%</span><b id="remaining">0 м²</b></div>
+<button class="back" onclick="backMenu()">← Назад</button>
+</div>
 
-        let touchSrcIndex = null;
-        function handleTouchStart(e) { touchSrcIndex = parseInt(this.dataset.index); this.classList.add('dragging'); }
-        function handleTouchMove(e) {
-            e.preventDefault();
-            let touch = e.touches[0];
-            let targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
-            if (targetElement && targetElement.classList.contains('order-item')) {
-                let targetIndex = parseInt(targetElement.dataset.index);
-                if (touchSrcIndex !== null && touchSrcIndex !== targetIndex) {
-                    let movedItem = columnOrder.splice(touchSrcIndex, 1)[0];
-                    columnOrder.splice(targetIndex, 0, movedItem);
-                    touchSrcIndex = targetIndex;
-                    renderColumnOrderUI();
-                }
-            }
-        }
-        function handleTouchEnd(e) { touchSrcIndex = null; renderColumnOrderUI(); }
+<div id="history" class="block">
+<div class="history-head" onclick="toggleHistory()">
+<span id="histTitle">🕒 ИСТОРИЯ (0)</span><span id="histArrow">▼</span>
+</div>
+<div id="historyBody" class="hidden">
+<div id="histList" class="history-list">История пуста</div>
+<button class="grey" onclick="copyHistory()">📋 Копировать историю</button>
+<button class="back" onclick="clearHistory()">🗑️ Очистить историю</button>
+</div>
+</div>
 
-        function saveSettings() {
-            let urlInput = document.getElementById('setting_url').value.trim();
-            if (urlInput) {
-                currentUrl = urlInput;
-                localStorage.setItem('ufanet_script_url', currentUrl);
-            }
-            localStorage.setItem('ufanet_column_order', JSON.stringify(columnOrder));
-            alert('Настройки успешно сохранены!');
-            toggleSettings();
-        }
- 
-        function goStep(fromId, toId) {
-            document.getElementById(fromId).classList.add('hidden');
-            document.getElementById(toId).classList.remove('hidden');
-        }
- 
-        function setTariff(val) {
-            resultData.status = 'Согласен';
-            resultData.tariff = val;
-            goStep('step2_yes', 'step3_router');
-        }
- 
-        function setRouter(val) {
-            resultData.router = val;
-            document.getElementById('step3_router').classList.add('hidden');
-            showFinal();
-        }
- 
-        function saveThink() {
-            let comm = document.getElementById('think_comment').value.trim() || 'Без комментария';
-            resultData.status = 'Подумает';
-            resultData.thinkComment = comm;
-            document.getElementById('step2_think').classList.add('hidden');
-            showFinal();
-        }
- 
-        function setRefusal(val) {
-            resultData.status = 'Отказ';
-            resultData.reason = val;
-            document.getElementById('step2_no').classList.add('hidden');
-            showFinal();
-        }
- 
-        function saveReviewRefusal() {
-            let comm = document.getElementById('review_comment').value.trim() || 'Без уточнения';
-            resultData.status = 'Отказ';
-            resultData.reason = `Плохой отзыв (${comm})`;
-            document.getElementById('step2_no_review').classList.add('hidden');
-            showFinal();
-        }
- 
-        function showFinal() {
-            let street = document.getElementById('client_street').value.trim();
-            let apt = document.getElementById('client_apt').value.trim();
-            
-            let address = street || 'Не указан';
-            if (apt) { address += `, кв. ${apt}`; }
- 
-            let phone = document.getElementById('client_phone').value.trim() || 'Не указан';
-            let finalOutput = '';
- 
-            if (resultData.status === 'Согласен') {
-                finalOutput = `ЗАЯВКА УФАНЕТ\nАдрес: ${address}\nТел: ${phone}\nТариф: ${resultData.tariff}\nОборудование: ${resultData.router}`;
-            } else if (resultData.status === 'Подумает') {
-                finalOutput = `НАПОМИНАНИЕ: КЛИЕНТ ДУМАЕТ\nАдрес: ${address}\nТел: ${phone}\nСтатус: Подумает\nКоммент: ${resultData.thinkComment}`;
-            } else {
-                finalOutput = `ОТЧЕТ ОБ ОТКАЗЕ\nАдрес: ${address}\nТел: ${phone}\nСтатус: Отказ\nПричина: ${resultData.reason}`;
-            }
- 
-            document.getElementById('result_text').value = finalOutput;
-            document.getElementById('final_block').classList.remove('hidden');
- 
-            let sendBtn = document.getElementById('send_btn');
-            sendBtn.innerText = '🚀 Отправить';
-            sendBtn.style.background = '';
- 
-            addToHistory(finalOutput);
-        }
- 
-        // Отправка данных: формируем массив (values) строго в порядке колонок из настроек
-        function manualSend() {
-            let street = document.getElementById('client_street').value.trim();
-            let apt = document.getElementById('client_apt').value.trim();
-            let address = street || 'Не указан';
-            if (apt) { address += `, кв. ${apt}`; }
-            let phone = document.getElementById('client_phone').value.trim() || 'Не указан';
- 
-            let commentInfo = '-';
-            if (resultData.status === 'Согласен') {
-                commentInfo = `Тариф: ${resultData.tariff} | Оборудование: ${resultData.router}`;
-            } else if (resultData.status === 'Подумает') {
-                commentInfo = `Перезвон: ${resultData.thinkComment}`;
-            } else if (resultData.status === 'Отказ') {
-                commentInfo = `Причина: ${resultData.reason}`;
-            }
+</div>
 
-            // Словарь со всеми возможными данными
-            let dataMap = {
-                timestamp: new Date().toLocaleString(),
-                address: address,
-                status: resultData.status,
-                details: commentInfo,
-                phone: phone
-            };
+<script>
+const DEFAULT_URL="";
+const columnsDefault=[
+{id:"timestamp",name:"Дата / время"},
+{id:"city",name:"Город"},
+{id:"address",name:"Адрес"},
+{id:"status",name:"Статус"},
+{id:"details",name:"Детали"},
+{id:"phone",name:"Телефон"}
+];
 
-            // Создаем массив значений строго по порядку, который выстроил пользователь
-            let valuesArray = columnOrder.map(col => dataMap[col.id]);
- 
-            let sendBtn = document.getElementById('send_btn');
-            sendBtn.innerText = '⏳ Отправка...';
- 
-            // Отправляем универсальный пакет
-            fetch(currentUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                cache: 'no-cache',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ values: valuesArray })
-            }).catch(error => {
-                console.error('Ошибка отправки:', error);
-            });
- 
-            setTimeout(() => {
-                sendBtn.innerText = '✅ ОТПРАВЛЕНО!';
-                sendBtn.style.background = '#28b84c';
-            }, 600);
-        }
- 
-        function addToHistory(text) {
-            let time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            historyArray.unshift(`[${time}]\n${text}\n-------------------`);
-            renderHistory();
-        }
- 
-        function renderHistory() {
-            let container = document.getElementById('history_list');
-            document.getElementById('history_title').innerText = `🕒 ИСТОРИЯ ЗА СМЕНУ (${historyArray.length})`;
-            
-            if (historyArray.length === 0) {
-                container.innerText = 'Заявок пока нет...';
-            } else {
-                container.innerText = historyArray.join('\n\n');
-            }
-        }
- 
-        function toggleHistory() {
-            let body = document.getElementById('history_body');
-            let arrow = document.getElementById('history_arrow');
-            
-            if (body.classList.contains('hidden')) {
-                body.classList.remove('hidden');
-                arrow.innerText = '▲';
-                document.getElementById('history_block').scrollIntoView({ behavior: 'smooth' });
-            } else {
-                body.classList.add('hidden');
-                arrow.innerText = '▼';
-            }
-        }
- 
-        function copyHistory() {
-            if (historyArray.length === 0) {
-                alert('История пуста!');
-                return;
-            }
-            navigator.clipboard.writeText(historyArray.join('\n\n'));
-            alert('Вся история за смену скопирована в буфер обмена!');
-        }
- 
-        function clearHistory() {
-            if (confirm('Очистить всю историю заявок?')) {
-                historyArray = [];
-                renderHistory();
-            }
-        }
- 
-        function copyText() {
-            let txt = document.getElementById('result_text');
-            txt.select();
-            txt.setSelectionRange(0, 99999);
-            navigator.clipboard.writeText(txt.value);
-            
-            let btn = document.getElementById('copy_btn');
-            let originalText = btn.innerText;
-            btn.innerText = '✅ Скопировано!';
-            setTimeout(() => { btn.innerText = originalText; }, 2000);
-        }
- 
-        function resetAll() {
-            resultData = { status: '', tariff: '', router: '', reason: '', thinkComment: '' };
-            
-            const steps = ['step2_yes', 'step3_router', 'step2_think', 'step2_no', 'step2_no_review', 'final_block'];
-            steps.forEach(id => document.getElementById(id).classList.add('hidden'));
-            
-            document.getElementById('step1').classList.remove('hidden');
-            document.getElementById('client_info_block').classList.remove('hidden');
-            
-            document.getElementById('client_apt').value = '';
-            document.getElementById('client_phone').value = '';
-            document.getElementById('think_comment').value = '';
-            document.getElementById('review_comment').value = '';
-            
-            document.getElementById('client_apt').focus();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    </script>
+let columns=JSON.parse(localStorage.getItem("columns")||"null")||columnsDefault;
+let url=localStorage.getItem("scriptUrl")||DEFAULT_URL;
+let historyData=JSON.parse(localStorage.getItem("history")||"[]");
+let cityName="",houseType="",chosen=null,addonsChosen={},currentStatus="";
+
+const tariffsData={
+"Орск|Квартира":[
+{name:"Вдохновляйся",speed:"200 Мбит/с",price:610},
+{name:"Наслаждайся",speed:"400 Мбит/с",price:700},
+{name:"Удивляй",speed:"800 Мбит/с",price:865}
+],
+"Орск|Частный дом":[
+{name:"Дом 300",speed:"300 Мбит/с",price:1030},
+{name:"Дом 500",speed:"500 Мбит/с",price:1325},
+{name:"Дом 900",speed:"900 Мбит/с",price:1550}
+],
+"Новотроицк|Квартира":[
+{name:"Фотон 200",speed:"200 Мбит/с",promo:345,price:690},
+{name:"Фотон 600",speed:"600 Мбит/с",promo:387.5,price:775},
+{name:"Фотон 777",speed:"777 Мбит/с",promo:462.5,price:925},
+{name:"Фотон 2000",speed:"2000 Мбит/с",promo:1000,price:2000}
+]
+};
+
+function toggleSettings(){
+document.getElementById("settings").classList.toggle("hidden");
+if(!document.getElementById("settings").classList.contains("hidden")){
+document.getElementById("scriptUrl").value=url;
+renderOrder();
+document.getElementById("settings").scrollIntoView({behavior:"smooth"});
+}
+}
+
+function renderOrder(){
+let el=document.getElementById("orderList");
+el.innerHTML="";
+columns.forEach((c,i)=>{
+let item=document.createElement("div");
+item.className="order-item";
+item.draggable=true;
+item.dataset.i=i;
+item.innerHTML="<span>"+c.name+"</span>";
+item.addEventListener("dragstart",e=>{drag=i;item.classList.add("dragging")});
+item.addEventListener("dragover",e=>e.preventDefault());
+item.addEventListener("drop",e=>{e.preventDefault();move(drag,i)});
+item.addEventListener("dragend",()=>item.classList.remove("dragging"));
+item.addEventListener("touchstart",()=>{touchIndex=i},{passive:true});
+item.addEventListener("touchmove",e=>{
+let t=e.touches[0],target=document.elementFromPoint(t.clientX,t.clientY)?.closest(".order-item");
+if(target){
+let j=+target.dataset.i;
+if(touchIndex!==null&&j!==touchIndex){move(touchIndex,j);touchIndex=j}
+}
+},{passive:true});
+item.addEventListener("touchend",()=>touchIndex=null);
+el.appendChild(item);
+});
+}
+
+let drag=null,touchIndex=null;
+
+function move(a,b){
+if(a==null||a===b)return;
+let x=columns.splice(a,1)[0];
+columns.splice(b,0,x);
+renderOrder();
+}
+
+function saveSettings(){
+url=document.getElementById("scriptUrl").value.trim();
+localStorage.setItem("scriptUrl",url);
+localStorage.setItem("columns",JSON.stringify(columns));
+alert("Настройки сохранены");
+toggleSettings();
+}
+
+function city(c){
+cityName=c;
+if(c==="Орск"){hide("menu");show("type")}
+else{houseType="Квартира";openTariffs()}
+}
+
+function housing(t){houseType=t;openTariffs()}
+
+function openTariffs(){
+hide("type");hide("menu");show("tariffs");
+chosen=null;addonsChosen={};
+document.getElementById("tariffTitle").textContent=cityName+" — "+houseType;
+let list=tariffsData[cityName+"|"+houseType];
+let wrap=document.getElementById("tariffButtons");
+wrap.innerHTML="";
+list.forEach((t,i)=>{
+let b=document.createElement("button");
+b.className="tariff";
+b.onclick=()=>selectTariff(i);
+b.innerHTML=`<span><span class="tariff-name">${t.name}</span><br><span class="small">${t.speed}</span></span><span class="tariff-price">${t.promo!=null?`<span class="old">${t.price} ₽</span><span class="new">${t.promo} ₽</span>`:`<span class="new">${t.price} ₽</span>`}</span>`;
+wrap.appendChild(b);
+});
+renderAddons();
+}
+
+function selectTariff(i){chosen=i;renderAddons()}
+
+function renderAddons(){
+let t=chosen===null?null:tariffsData[cityName+"|"+houseType][chosen];
+let el=document.getElementById("addons");
+if(!t){
+el.innerHTML='<p class="small">Выберите тариф, чтобы настроить дополнительные услуги.</p>';
+document.getElementById("total").textContent="";
+return;
+}
+let items=[];
+if(cityName==="Орск"&&houseType==="Квартира")
+items=[["plus","Яндекс Плюс",449],["router","Аренда Wi-Fi роутера",170],["tv","Телевидение",259]];
+if(cityName==="Орск"&&houseType==="Частный дом"){
+let terminal=[170,100,0][chosen];
+items=[["plus","Яндекс Плюс",449],["terminal","Оптический терминал с Wi-Fi",terminal],["cable","Кабельное ТВ (240+ каналов)",0],["ufatv","Уфанет ТВ",105]];
+}
+if(cityName==="Новотроицк")
+items=[["plus","Яндекс Плюс",449],["terminal","Оптический терминал с Wi-Fi",100],["tv","ТВ (240+ каналов)",0]];
+el.innerHTML=items.map(([id,n,p])=>`<label class="addon"><input type="checkbox" ${addonsChosen[id]?"checked":""} onchange="addonsChosen['${id}']=this.checked;updateTotal()"><span>${n}</span><b>${p} ₽/мес</b></label>`).join("");
+updateTotal();
+}
+
+function updateTotal(){
+if(chosen===null)return;
+let t=tariffsData[cityName+"|"+houseType][chosen];
+let base=cityName==="Новотроицк"?t.promo:t.price;
+let add=0;
+document.querySelectorAll("#addons input[type=checkbox]").forEach(c=>{
+if(c.checked){
+let row=c.closest(".addon");
+let price=parseFloat(row.querySelector("b").textContent)||0;
+add+=price;
+}
+});
+document.getElementById("total").textContent="Итого: "+(base+add).toLocaleString("ru-RU")+" ₽/мес"+(cityName==="Новотроицк"?" (первые 6 месяцев)":"");
+}
+
+function finishConnection(){
+if(chosen===null){alert("Сначала выберите тариф");return}
+let t=tariffsData[cityName+"|"+houseType][chosen];
+let addText=[];
+document.querySelectorAll("#addons .addon").forEach(a=>{
+let c=a.querySelector("input");
+if(c.checked)addText.push(a.querySelector("span").textContent+" — "+a.querySelector("b").textContent);
+});
+currentStatus="Согласен";
+let address=addressText(),phone=document.getElementById("phone").value.trim()||"Не указан";
+let base=cityName==="Новотроицк"?t.promo:t.price;
+let total=base+addText.reduce((sum,x)=>sum+(parseFloat(x.split("—")[1])||0),0);
+let output=`ЗАЯВКА УФАНЕТ
+Город: ${cityName}
+Тип жилья: ${houseType}
+Адрес: ${address}
+Телефон: ${phone}
+Тариф: ${t.name} (${t.speed})
+${cityName==="Новотроицк"?"Акционная цена: "+t.promo+" ₽ первые 6 месяцев\nПолная цена: "+t.price+" ₽/мес\n":""}Дополнительные услуги: ${addText.length?addText.join("\n"):"не выбраны"}
+Итого: ${total} ₽/мес`;
+showFinal(output,"Подключение");
+}
+
+function addressText(){
+let a=document.getElementById("street").value.trim()||"Не указан";
+let apt=document.getElementById("apt").value.trim();
+if(apt)a+=", кв. "+apt;
+return a;
+}
+
+function showFinal(output,status){
+hide("tariffs");hide("type");hide("menu");
+document.getElementById("result").value=output;
+show("final");
+addHistory({status:status,details:output});
+}
+
+function copyResult(){copy(document.getElementById("result").value)}
+
+function copy(text){
+if(navigator.clipboard&&navigator.clipboard.writeText)
+navigator.clipboard.writeText(text).then(()=>alert("Скопировано")).catch(()=>fallbackCopy(text));
+else fallbackCopy(text);
+}
+
+function fallbackCopy(text){
+let a=document.createElement("textarea");
+a.value=text;document.body.appendChild(a);a.select();
+document.execCommand("copy");a.remove();alert("Скопировано");
+}
+
+function send(){
+if(!url){alert("Укажите URL Google Apps Script в настройках.");return}
+let output=document.getElementById("result").value;
+let values={
+timestamp:new Date().toLocaleString(),
+city:cityName,
+address:addressText(),
+status:currentStatus,
+details:output,
+phone:document.getElementById("phone").value.trim()||"Не указан"
+};
+let array=columns.map(c=>values[c.id]??"");
+fetch(url,{method:"POST",mode:"no-cors",cache:"no-cache",headers:{"Content-Type":"application/json"},body:JSON.stringify({values:array})}).catch(e=>console.warn(e));
+alert("Запрос отправлен. В режиме no-cors невозможно проверить подтверждение Google Таблицы.");
+}
+
+function showApproval(){hide("menu");show("approval");calcApproval()}
+
+function calcApproval(){
+let a=parseFloat(document.getElementById("area").value)||0;
+let s=parseFloat(document.getElementById("signed").value)||0;
+let target=a*.67;
+document.getElementById("target").textContent=target.toLocaleString("ru-RU",{maximumFractionDigits:2})+" м²";
+let p=target>0?s/target*100:0;
+document.getElementById("percent").textContent=p.toLocaleString("ru-RU",{maximumFractionDigits:1})+"%";
+document.getElementById("bar").style.width=Math.max(0,Math.min(p,100))+"%";
+document.getElementById("remaining").textContent=Math.max(0,target-s).toLocaleString("ru-RU",{maximumFractionDigits:2})+" м²";
+}
+
+function backMenu(){
+["type","tariffs","final","approval"].forEach(hide);
+show("menu");
+}
+
+function resetAll(){
+chosen=null;addonsChosen={};
+["street","apt","phone","area","signed"].forEach(id=>document.getElementById(id).value="");
+["type","tariffs","final","approval"].forEach(hide);
+show("menu");
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function show(id){document.getElementById(id).classList.remove("hidden")}
+function hide(id){document.getElementById(id).classList.add("hidden")}
+
+function addHistory(item){
+historyData.unshift({time:new Date().toLocaleTimeString(),text:item.details});
+localStorage.setItem("history",JSON.stringify(historyData));
+renderHistory();
+}
+
+function renderHistory(){
+document.getElementById("histTitle").textContent="🕒 ИСТОРИЯ ("+historyData.length+")";
+document.getElementById("histList").textContent=historyData.length?historyData.map(x=>"["+x.time+"]\n"+x.text+"\n-------------------").join("\n\n"):"История пуста";
+}
+
+function toggleHistory(){
+let b=document.getElementById("historyBody"),a=document.getElementById("histArrow");
+b.classList.toggle("hidden");
+a.textContent=b.classList.contains("hidden")?"▼":"▲";
+}
+
+function copyHistory(){
+if(!historyData.length)return alert("История пуста");
+copy(historyData.map(x=>"["+x.time+"]\n"+x.text).join("\n\n"));
+}
+
+function clearHistory(){
+if(confirm("Очистить историю?")){
+historyData=[];
+localStorage.setItem("history","[]");
+renderHistory();
+}
+}
+
+renderHistory();
+renderOrder();
+</script>
 </body>
 </html>
